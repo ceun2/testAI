@@ -1,23 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import InputSection from './InputSection';
 import DiaryList, { DiaryItem } from './DiaryList';
+import { supabase } from '../supabaseClient';
 
 const DiaryPage: React.FC = () => {
-  const [diaryItems, setDiaryItems] = useState<DiaryItem[]>([
-    {
-      date: '2025/06/21',
-      content:
-        '아무 일도 없었지만 괜히 피곤한 하루였다.\n창밖을 보며 멍을 때리는 시간이 많았다.\n그래도 무사히 하루를 마무리한 것에 감사하다.',
-    },
-  ]);
+  const [diaryItems, setDiaryItems] = useState<DiaryItem[]>([]);
 
-  const addDiaryItem = (item: { date: string; content: string }) => {
-    const formattedDate = item.date.replace(/-/g, '/');
-    setDiaryItems([...diaryItems, { ...item, date: formattedDate }]);
+  const fetchDiaries = async () => {
+    console.log("Attempting to fetch diaries from within React component...");
+    const { data, error } = await supabase.from('temp').select('*').order('date', { ascending: false });
+
+    if (error) {
+      console.error('--- React Component Fetch FAILED ---');
+      console.error('Error object inside React:', error);
+    } else if (data) {
+      console.log("--- React Component Fetch SUCCESSFUL ---");
+      setDiaryItems(data);
+    }
   };
 
-  const deleteDiaryItem = (indexToDelete: number) => {
-    setDiaryItems(diaryItems.filter((_, index) => index !== indexToDelete));
+  useEffect(() => {
+    fetchDiaries();
+  }, []);
+
+  const addDiaryItem = async (item: { date: string; content: string }) => {
+    const { error } = await supabase.from('temp').insert([item]);
+    if (error) {
+      console.error('Error adding diary item:', error);
+    } else {
+      fetchDiaries(); // Refresh the list
+    }
+  };
+
+  const deleteDiaryItem = async (itemToDelete: { date: string; content: string }) => {
+    const { error } = await supabase
+      .from('temp')
+      .delete()
+      .eq('date', itemToDelete.date)
+      .eq('content', itemToDelete.content);
+
+    if (error) {
+      console.error('Error deleting diary item:', error);
+    } else {
+      fetchDiaries(); // Refresh the list
+    }
   };
 
   return (

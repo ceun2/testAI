@@ -19,7 +19,7 @@ const InputSection: React.FC<InputSectionProps> = ({ onAddItem }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '17px' }}>
-      <h1 style={{ fontSize: '40px', margin: 0 }}>✏️오늘의 회 고 록</h1>
+      <h1 style={{ fontSize: '28px', margin: 0 }}>✏️오늘의 회 고 록</h1>
 
       <input
         type="date"

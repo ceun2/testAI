@@ -8,7 +8,7 @@ export interface DiaryItem {
 
 interface DiaryListProps {
   items: DiaryItem[];
-  onDeleteItem: (index: number) => void;
+  onDeleteItem: (item: DiaryItem) => void;
 }
 
 const DiaryList: React.FC<DiaryListProps> = ({ items, onDeleteItem }) => {
@@ -16,10 +16,10 @@ const DiaryList: React.FC<DiaryListProps> = ({ items, onDeleteItem }) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {items.map((item, index) => (
         <DiaryListItem
-          key={index}
+          key={`${item.date}-${item.content}`}
           date={item.date}
           content={item.content}
-          onDelete={() => onDeleteItem(index)}
+          onDelete={() => onDeleteItem(item)}
         />
       ))}
     </div>
